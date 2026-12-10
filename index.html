@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hasimara Café Menu</title>
+<meta name="claude:search" content="A mobile café menu for a demo tea-garden café in Hasimara, with a steaming chai cup animation. Visitors add items to a cart and send the order on WhatsApp. Similar to a QR menu for cafés, bakeries and resorts.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5ef; --card:#ffffff; --ink:#14281e; --muted:#5b6e63; --line:#d5e0d6;
+  --leaf:#1f5a3c; --gold:#c98a0a; --on-leaf:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f221a; --card:#173126; --ink:#eaf2ec; --muted:#9fb5a7; --line:#27493a;
+    --leaf:#e8b33a; --gold:#e8b33a; --on-leaf:#10261c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f221a; --card:#173126; --ink:#eaf2ec; --muted:#9fb5a7; --line:#27493a;
+  --leaf:#e8b33a; --gold:#e8b33a; --on-leaf:#10261c; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;padding-bottom:110px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+header{text-align:center;padding:28px 0 8px}
+.cup{width:120px;height:120px}
+.steam path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;opacity:0;animation:rise 3.2s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.9s}
+.steam path:nth-child(3){animation-delay:1.8s}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:2.3rem;line-height:1.05;margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 4px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+nav a:focus-visible,button:focus-visible,.order:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{padding-top:22px}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.4rem;margin:0 0 10px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.item b{font-weight:700}
+.price{color:var(--muted);font-size:.95rem}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:36px;height:36px;border-radius:50%;border:0;background:var(--leaf);color:var(--on-leaf);font-size:1.3rem;font-weight:700;cursor:pointer;transition:transform .12s}
+.qty button:active{transform:scale(.88)}
+.qty button.minus{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.qty span{min-width:18px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s ease}
+.bar.show{transform:none}
+.order{display:flex;justify-content:space-between;max-width:560px;margin:0 auto;padding:14px 18px;border-radius:14px;background:var(--leaf);color:var(--on-leaf);text-decoration:none;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:26px 0}
+@media (prefers-reduced-motion:reduce){.steam path{animation:none;opacity:.6}.bar{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true">
+      <g class="steam"><path d="M42 40c-6-8 6-12 0-20"/><path d="M60 38c-6-8 6-12 0-22"/><path d="M78 40c-6-8 6-12 0-20"/></g>
+      <path d="M28 52h64v22a26 26 0 0 1-26 26h-12a26 26 0 0 1-26-26z" fill="var(--leaf)"/>
+      <path d="M92 58h6a10 10 0 0 1 0 20h-8" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="22" y="104" width="76" height="5" rx="2.5" fill="var(--gold)"/>
+    </svg>
+    <h1>Hasimara Café</h1>
+    <p class="sub">Chai, momos and fresh bakes. Tap + to build your order.</p>
+  </header>
+</div>
+<nav id="tabs" aria-label="Menu sections"></nav>
+<main class="wrap" id="menu"></main>
+<footer>Demo menu. Prices are samples.</footer>
+
+<div class="bar" id="bar">
+  <a class="order" id="order" href="#" target="_blank" rel="noopener"><span id="count">0 items</span><span id="total">Order on WhatsApp</span></a>
+</div>
+
+<script>
+// Change this to the café's WhatsApp number: country code + number, no + or spaces.
+var WA_NUMBER = "91XXXXXXXXXX";
+var CAFE = "Hasimara Café";
+var MENU = [
+  {id:"chai", name:"Chai and coffee", items:[["Masala chai",20],["Cold coffee",70],["Hot coffee",40]]},
+  {id:"snacks", name:"Snacks", items:[["Veg sandwich",60],["French fries",80],["Veg pakora",50]]},
+  {id:"momo", name:"Momos and noodles", items:[["Veg momo",60],["Chicken momo",80],["Hakka noodles",90]]},
+  {id:"bakes", name:"Cakes and bakes", items:[["Pastry",50],["Brownie",70],["Cake slice",60]]}
+];
+var cart = {};
+
+function render(){
+  var tabs = "", html = "";
+  MENU.forEach(function(s){
+    tabs += '<a href="#' + s.id + '">' + s.name + '</a>';
+    html += '<section id="' + s.id + '"><h2>' + s.name + '</h2>';
+    s.items.forEach(function(it){
+      var key = it[0];
+      html += '<div class="item"><div><b>' + key + '</b><div class="price">₹' + it[1] + '</div></div>' +
+        '<div class="qty"><button class="minus" data-k="' + key + '" data-d="-1" aria-label="Remove one ' + key + '">−</button>' +
+        '<span id="q-' + key.replace(/\s/g,"-") + '">0</span>' +
+        '<button data-k="' + key + '" data-d="1" aria-label="Add one ' + key + '">+</button></div></div>';
+    });
+    html += '</section>';
+  });
+  document.getElementById("tabs").innerHTML = tabs;
+  document.getElementById("menu").innerHTML = html;
+}
+
+function price(k){
+  for (var i=0;i<MENU.length;i++) for (var j=0;j<MENU[i].items.length;j++) if (MENU[i].items[j][0]===k) return MENU[i].items[j][1];
+  return 0;
+}
+
+function update(){
+  var n = 0, t = 0, lines = [];
+  Object.keys(cart).forEach(function(k){
+    var q = cart[k]; if (!q) return;
+    n += q; t += q*price(k); lines.push(q + " x " + k);
+  });
+  document.querySelectorAll(".qty span").forEach(function(s){ s.textContent = "0"; });
+  Object.keys(cart).forEach(function(k){
+    var el = document.getElementById("q-" + k.replace(/\s/g,"-"));
+    if (el) el.textContent = cart[k];
+  });
+  var bar = document.getElementById("bar");
+  bar.classList.toggle("show", n > 0);
+  document.getElementById("count").textContent = n + (n === 1 ? " item" : " items");
+  document.getElementById("total").textContent = "Order on WhatsApp · ₹" + t;
+  var msg = "Hi " + CAFE + ", I’d like to order:\n" + lines.join("\n") + "\nTotal: ₹" + t;
+  document.getElementById("order").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]");
+  if (!b) return;
+  var k = b.getAttribute("data-k"), d = parseInt(b.getAttribute("data-d"), 10);
+  cart[k] = Math.max(0, (cart[k] || 0) + d);
+  update();
+});
+
+render();
+update();
+</script>
+</body>
+</html>
